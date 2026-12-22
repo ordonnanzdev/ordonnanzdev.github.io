@@ -15,6 +15,7 @@
  *   - website/src/data/project.generated.json
  *   - website/static/agents/
  *   - website/static/downloads/macos/prepare-installer.sh
+ *   - website/static/download/<channel>/<target>.json from UPDATE_FEED_DIR
  *   - website/static/llms/
  *   - website/static/llms.txt and website/static/llms-full.txt
  *
@@ -515,6 +516,42 @@ ${fullParts.join('')}
   return {entries, intro, full};
 }
 
+function syncUpdateFeed() {
+  const destination = path.join(staticDir, 'download');
+  fs.rmSync(destination, {recursive: true, force: true});
+  const source = process.env.UPDATE_FEED_DIR;
+  if (!source) return 0;
+  let copied = 0;
+  for (const channel of ['stable', 'beta']) {
+    const from = path.join(source, channel);
+    if (!fs.existsSync(from)) continue;
+    const to = path.join(destination, channel);
+    ensureDir(to);
+    for (const file of fs.readdirSync(from).sort()) {
+      if (!/^[a-z0-9][a-z0-9._-]*\.json$/.test(file)) {
+        throw new Error(`invalid update feed filename: ${file}`);
+      }
+      const content = fs.readFileSync(path.join(from, file));
+      if (!content.length || content.length > 32 * 1024) {
+        throw new Error(`invalid update feed size: ${file}`);
+      }
+      let manifest;
+      try {
+        manifest = JSON.parse(content.toString('utf8'));
+      } catch {
+        throw new Error(`invalid update feed JSON: ${file}`);
+      }
+      if (manifest.schema_version !== 2 || manifest.channel !== channel ||
+          `${manifest.target}.json` !== file) {
+        throw new Error(`update feed manifest does not match its path: ${file}`);
+      }
+      fs.writeFileSync(path.join(to, file), content, 'utf8');
+      copied += 1;
+    }
+  }
+  return copied;
+}
+
 function main() {
   cleanGenerated();
   ensureDir(generatedDocsDir);
@@ -523,6 +560,7 @@ function main() {
   const canonicalDocs = copyCanonicalDocs();
   const customDocs = copyCustomContent();
   const projectData = writeProjectData();
+  const updateFeedFiles = syncUpdateFeed();
   const inventory = Array.from(demos.values(), ({figure, ...entry}) => entry);
   fs.writeFileSync(path.join(staticDir, 'llms/demos.json'), JSON.stringify(inventory, null, 2) + '\n');
   for (const demo of inventory) {
@@ -545,7 +583,7 @@ function main() {
     `docs sync: ${canonicalDocs.length} canonical docs + ${customDocs.length} site docs -> website/docs (${allDocs.length} total)`,
   );
   console.log(
-    `static: llms.txt, llms-full.txt, ${entries.length} markdown copies, AGENTS.md and skill copy`,
+    `static: llms.txt, llms-full.txt, ${entries.length} markdown copies, ${updateFeedFiles} update manifests, AGENTS.md and skill copy`,
   );
 }
 

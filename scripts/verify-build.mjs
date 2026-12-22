@@ -187,6 +187,21 @@ if (exists('llms/index.md')) {
 const origin = process.env.SITE_URL || `https://${owner}.github.io`;
 const rootUrl = origin + baseUrl;
 const project = JSON.parse(fs.readFileSync(path.join(websiteRoot, 'src/data/project.generated.json'), 'utf8'));
+for (const target of project.release?.updates ?? []) {
+  const rel = `download/stable/${target}.json`;
+  check(exists(rel), `missing update manifest: ${rel}`);
+  if (!exists(rel)) continue;
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(buildDir, rel), 'utf8'));
+    check(
+      manifest.schema_version === 2 && manifest.channel === 'stable' &&
+      manifest.target === target && manifest.version === project.release.tag.slice(1),
+      `invalid update manifest: ${rel}`,
+    );
+  } catch {
+    check(false, `invalid update manifest JSON: ${rel}`);
+  }
+}
 const sitemap = fs.readFileSync(path.join(buildDir, 'sitemap.xml'), 'utf8');
 for (const [file, route] of [['index.html', ''], ['download.html', 'download']]) {
   const html = fs.readFileSync(path.join(buildDir, file), 'utf8');

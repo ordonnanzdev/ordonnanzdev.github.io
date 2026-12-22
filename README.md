@@ -142,12 +142,21 @@ link and recognized installer metadata reach the static site. Private downloads
 require repository access. Do not expose private release metadata to an
 unapproved site audience.
 
+The same step copies the release's signed `ordonnanz-update-<target>.json`
+assets into `UPDATE_FEED_DIR`. The sync script validates and copies them to
+`static/download/<channel>/<target>.json`, which is served at
+`https://ordonnanzdev.github.io/download/<channel>/<target>.json`. The post-build
+check verifies every manifest target listed in the release snapshot. If the
+workflow runs without a release snapshot, the generated feed directory is
+removed; no update offer is invented.
+
 Run `node --test website/scripts/github-release.test.mjs` to check the feed.
 Local builds without `RELEASE_SNAPSHOT` and pull requests show a link to GitHub
 without claiming a release. To preview published data, run
-`node website/scripts/github-release.mjs SNAPSHOT_FILE` with a read-only
-`GH_TOKEN` available to that process. Keep the snapshot outside the checkout.
-Set `RELEASE_SNAPSHOT` to the absolute filename for the site build only.
+`node website/scripts/github-release.mjs SNAPSHOT_FILE UPDATE_FEED_DIR` with a
+read-only `GH_TOKEN` available to that process. Keep both paths outside the
+checkout. Set `RELEASE_SNAPSHOT` and `UPDATE_FEED_DIR` to those absolute paths
+for the site build only.
 
 A release event checks a fresh build from main. Run the Pages workflow manually
 on main after approval to deploy the current snapshot. The workflow stops on

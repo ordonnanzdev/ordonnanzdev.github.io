@@ -13,7 +13,7 @@ export default function DesktopMetadata({home = false}: {home?: boolean}): React
     '@id': root + '#desktop',
     name: 'ordonnanz',
     applicationCategory: 'SecurityApplication',
-    operatingSystem: ['Windows', 'macOS', 'Linux'],
+    operatingSystem: ['Windows', 'macOS', 'Linux', 'Android'],
     url: root + 'download',
     ...(release && {softwareVersion: release.tag.slice(1), releaseNotes: release.url}),
     ...(release?.packages.length && {downloadUrl: release.packages.map(item => item.url)}),

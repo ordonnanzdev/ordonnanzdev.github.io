@@ -12,6 +12,7 @@ type DesktopRelease = {
     size: number;
     sha256: string | null;
   }>;
+  updates?: string[];
 };
 
 export const release = data.release as DesktopRelease | null;

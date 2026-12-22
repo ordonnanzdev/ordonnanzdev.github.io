@@ -11,15 +11,17 @@ const platforms = [
     hint: 'Open Settings → System → About. Look under System type for x64 or ARM64.'},
   {id: 'macos', name: 'macOS', formats: 'PKG',
     hint: 'Open About This Mac. Choose Apple silicon for an M-series chip or Intel for an Intel processor.'},
-  {id: 'linux', name: 'Linux', formats: 'DEB / RPM',
-    hint: 'Choose DEB for Debian or Ubuntu, or a matching RPM for your RPM-based distribution. Run uname -m to check your processor.'},
+  {id: 'linux', name: 'Linux', formats: 'DEB / RPM / AppImage',
+    hint: 'Choose DEB for Debian or Ubuntu, a matching RPM for your RPM-based distribution, or the portable AppImage. Run uname -m to check your processor.'},
+  {id: 'android', name: 'Android', formats: 'APK',
+    hint: 'Use the universal APK or match your device architecture. Android asks you to confirm the update installation.'},
 ];
 
 export default function Download(): React.JSX.Element {
   const macosPreparationScript = useBaseUrl('/downloads/macos/prepare-installer.sh');
   return (
-    <Layout title="Download ordonnanz for Windows, macOS and Linux"
-      description="Choose the ordonnanz desktop VPN installer for Windows, macOS or Linux. Find x64 and ARM64 packages, release notes and installation steps.">
+    <Layout title="Download ordonnanz for Windows, macOS, Linux and Android"
+      description="Choose the ordonnanz VPN installer for Windows, macOS, Linux or Android. Find x64, ARM64 and universal packages, release notes and installation steps.">
       <DesktopMetadata />
       <main className="oz-page">
         <header className="oz-page-header">
@@ -27,6 +29,7 @@ export default function Download(): React.JSX.Element {
             <p className="oz-kicker">Desktop VPN</p>
             <h1>Download ordonnanz</h1>
             <p className="oz-lead">For a first installation, choose your operating system and processor.</p>
+            <p className="oz-lead">Installed copies check this page for signed update manifests under <code>/download/stable/&lt;target&gt;.json</code>.</p>
             <div className="oz-release-summary">
               {release ? <>
                 <a className="oz-badge oz-badge--accent" href={release.url}>Stable {release.tag} · Release notes ↗</a>
