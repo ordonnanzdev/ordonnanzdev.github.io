@@ -24,7 +24,7 @@ export default function Download(): React.JSX.Element {
           <div className="oz-container">
             <p className="oz-kicker">Desktop VPN</p>
             <h1>Download ordonnanz</h1>
-            <p className="oz-lead">Choose your operating system and processor. Open the installer for your system, then import a profile from a trusted source. If GitHub asks you to sign in, check your repository access.</p>
+            <p className="oz-lead">For a first installation, choose your operating system and processor. Verify the package before opening it.</p>
             <div className="oz-release-summary">
               {release ? <>
                 <a className="oz-badge oz-badge--accent" href={release.url}>Stable {release.tag} · Release notes ↗</a>
@@ -36,6 +36,7 @@ export default function Download(): React.JSX.Element {
         </header>
         <section className="oz-section" aria-label="Desktop installers">
           <div className="oz-container">
+            <p>Already connected through a desktop TUN? Check <Link to="/docs/guides/desktop-distribution#live-update">Live Update requirements</Link> and use <strong>Install and restart</strong> in the app. Opening a downloaded installer skips the handoff.</p>
             <div className="oz-downloads">
               {platforms.map(({id, name, formats, hint}) => {
                 const files = release?.packages.filter(file => file.platform === id) ?? [];
@@ -43,6 +44,9 @@ export default function Download(): React.JSX.Element {
                   <article key={id} className="oz-panel oz-download">
                     <div className="oz-download__title"><h2>{name}</h2><span className="oz-badge">{formats}</span></div>
                     <p>{hint}</p>
+                    {id === 'windows' && <p>Setup registers the network helper and waits for it to start. The desktop shortcut is optional.</p>}
+                    {id === 'macos' && <p>Approve the PKG in Installer, then open ordonnanz from Applications. You may need to authorize the helper on first use.</p>}
+                    {id === 'linux' && <p>Have a source checkout? <Link to="/docs/guides/install#linux-first-install-assistant">Check the package type offline</Link> before downloading.</p>}
                     <div className="oz-download__files">
                       {files.map(file => {
                         const arm = file.arch === 'aarch64';
@@ -73,6 +77,7 @@ export default function Download(): React.JSX.Element {
                 <Link className="button button--primary" to="/docs/guides/install">Installation guide</Link>
                 <Link className="oz-text-link" to="/docs/guides/release#signing">Verify a signature →</Link>
                 <Link className="oz-text-link" to="/releases">Build from source →</Link>
+                <Link className="oz-text-link" to="/docs/guides/first-session">Choose a mode and connect →</Link>
                 <Link className="oz-text-link" to="/blog/first-desktop-profile">Set up a profile →</Link>
               </div>
             </div>

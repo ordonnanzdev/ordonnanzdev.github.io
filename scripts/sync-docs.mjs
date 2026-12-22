@@ -123,6 +123,7 @@ function rewriteTarget(rawTarget, sourceRel, outputRel) {
   const target = rawTarget.trim();
   if (
     !target ||
+    (sourceRel === 'docs/book/src/gaming.md' && /^media\/gaming-icons\/[a-z0-9-]+\.png$/.test(target)) ||
     target.startsWith('#') ||
     target.startsWith('/') ||
     /^[a-z][a-z0-9+.-]*:/i.test(target)
@@ -232,6 +233,56 @@ function embedDemos(markdown, source) {
   });
 }
 
+// Keep the book, the rendered page and the downloadable Markdown in sync.
+function syncGamingCatalogue(raw) {
+  const source = fs.readFileSync(path.join(repoRoot, 'crates/ordonnanz-gaming/src/catalog.rs'), 'utf8');
+  const titles = new Map();
+  for (const [, group, id, name, game, host] of source.matchAll(/title!\((?:"([^"]+)" => )?"([^"]+)","([^"]+)",(true|false),"([^"]*)"/g)) {
+    if (id !== 'lan') titles.set(id, {group: group || '—', name, game: game === 'true', host});
+  }
+  // Application entries also declare their detection scope in the book.
+  const apps = /app!\((\w+), "([^"]+)", "([^"]+)", \["([^"]+)"[^\]]*\], \[([^\]]*)\]\)/g;
+  for (const [, category, id, name, host, aliases] of source.matchAll(apps)) {
+    if (titles.has(id)) throw new Error('Duplicate Optimizer ID ' + id);
+    const group = category === 'Ai' ? 'AI & Agents' : category;
+    titles.set(id, {group, name, game: false, host, webOnly: !aliases});
+  }
+  const desktop = path.join(repoRoot, 'ui/desktop/src');
+  const sources = JSON.parse(fs.readFileSync(path.join(desktop, 'screens/gamingIconSources.json'), 'utf8'));
+  const media = 'media/gaming-icons';
+  const destinations = [generatedDocsDir, path.join(staticDir, 'llms')].map(dir => path.join(dir, 'guides', media));
+  destinations.forEach(dir => ensureDir(dir));
+  for (const kind of ['games', 'applications']) {
+    const section = raw.split('## Supported ' + kind + '\n')[1]?.split('\n## ')[0];
+    if (!section) throw new Error('Missing Gaming section for ' + kind);
+    for (const line of section.trim().split('\n').slice(2)) {
+      const [, label, id, group, serviceTest] = line.replaceAll('`', '').split('|').map(cell => cell.trim());
+      const title = titles.get(id);
+      if (!title || title.game !== (kind === 'games') || title.group !== group ||
+          serviceTest !== (title.host ? 'Available' : '—') || !label.includes(title.name)) {
+        throw new Error('Check Gaming catalogue row for ' + id);
+      }
+      titles.delete(id);
+      if (label.endsWith(' · Web only') !== Boolean(title.webOnly)) {
+        throw new Error('Check Optimizer detection scope for ' + id);
+      }
+      const origin = label.includes(' · Unofficial') ? 'Unofficial' : 'Original';
+      if (sources[id] !== origin || !fs.existsSync(path.join(desktop, 'assets/gaming', id + '.webp'))) {
+        throw new Error('Desktop icon or source mismatch for ' + id);
+      }
+      delete sources[id];
+      const filename = id + '.png';
+      if (!/^[a-z0-9-]+$/.test(id) || !label.startsWith('![](' + media + '/' + filename + ')')) {
+        throw new Error('Check Gaming icon for ' + id);
+      }
+      const bytes = fs.readFileSync(path.join(repoRoot, 'docs/book/src', media, filename));
+      for (const dir of destinations) fs.writeFileSync(path.join(dir, filename), bytes);
+    }
+  }
+  if (Object.keys(sources).length) throw new Error('Unlisted desktop artwork in Optimizer catalogue');
+  if (titles.size) throw new Error('Missing Gaming entries for ' + [...titles.keys()].join(', '));
+}
+
 function copyCanonicalDocs() {
   const written = [];
 
@@ -260,6 +311,7 @@ function copyCanonicalDocs() {
     const sourceRel = path.posix.join('docs/book/src', name);
     const outputRel = `guides/${name}`;
     const raw = embedDemos(fs.readFileSync(file, 'utf8'), sourceRel);
+    if (name === 'gaming.md') syncGamingCatalogue(raw);
     writeDoc(
       outputRel,
       rewriteMarkdownLinks(raw, sourceRel, outputRel),
@@ -357,11 +409,9 @@ function siteBaseUrl() {
 
 function llmsBaseUrl() {
   const slug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanzdev.github.io';
-  const [owner = 'ordonnanzdev', name = 'ordonnanzdev.github.io'] = slug.split('/');
-  const isUserSite = name.toLowerCase() === `${owner.toLowerCase()}.github.io`;
+  const [owner = 'ordonnanzdev'] = slug.split('/');
   const origin = process.env.SITE_URL || `https://${owner}.github.io`;
-  const base = process.env.SITE_BASE_URL || (isUserSite ? '/' : `/${name}/`);
-  return `${origin}${base.endsWith('/') ? base : `${base}/`}`;
+  return `${origin}${siteBaseUrl()}`;
 }
 
 function titleFromMarkdown(content, fallback) {

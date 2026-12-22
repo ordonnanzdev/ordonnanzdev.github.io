@@ -44,11 +44,15 @@ with the desktop/panel dev servers:
 
 ```bash
 npm --prefix website ci
-npm --prefix website run start      # http://127.0.0.1:4173, runs sync first
+npm --prefix website run start      # http://127.0.0.1:4173/, runs sync first
 npm --prefix website run build      # production build + post-build verification
-npm --prefix website run serve      # http://127.0.0.1:4174
+npm --prefix website run serve      # http://127.0.0.1:4174/
 npm --prefix website run typecheck
 ```
+
+Local runs use `/` when `GITHUB_REPOSITORY` and `SITE_BASE_URL` are unset. If
+you previously built with a different base path, rebuild before serving. To
+preview a custom base path, set the same `SITE_BASE_URL` for `build` and `serve`.
 
 `npm run sync` regenerates `website/docs`, `website/src/data/project.generated.json`,
 `website/static/agents/`, `website/static/llms/` and `website/static/llms*.txt`.

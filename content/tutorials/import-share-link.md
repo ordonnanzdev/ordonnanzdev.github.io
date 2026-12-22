@@ -42,6 +42,12 @@ can import a replacement link and check or format the document before saving.
 A rejected field means that endpoint cannot be applied
 faithfully; fix the source or use a supported protocol variant.
 
+For VLESS, the editor shows the imported **UDP forwarding** choice. Keep
+**Automatic** unless your provider specifies another mode. Automatic uses
+XUDP for Vision and ordinary UDP framing for other VLESS profiles. See
+[VLESS share-link settings](../guides/configuration.md#importing-share-links)
+for the accepted values.
+
 ## Option B — CLI import
 
 {{#include media/link.html}}

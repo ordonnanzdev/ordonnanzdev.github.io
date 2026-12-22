@@ -207,6 +207,29 @@ for (const [file, route] of [['index.html', ''], ['download.html', 'download']])
   }
 }
 
+const gamingPage = fs.readFileSync(path.join(buildDir, 'docs/guides/gaming.html'), 'utf8');
+const gamingGuide = fs.readFileSync(path.join(buildDir, 'llms/guides/gaming.md'), 'utf8');
+for (const kind of ['games', 'applications']) {
+  check(gamingPage.includes('aria-label="Search ' + kind + '"'), 'Missing catalogue search for ' + kind);
+  const section = gamingGuide.split('## Supported ' + kind + '\n')[1].split('\n## ')[0];
+  const rows = section.trim().split('\n').slice(2);
+  const count = rows.length;
+  const rendered = gamingPage.split('id="supported-' + kind + '"')[1]?.split('</ul>')[0] ?? '';
+  const cards = rendered.split('<li>').slice(1);
+  check(count > 0 && cards.length === count, 'Incomplete catalogue for ' + kind);
+  rows.forEach((row, i) => {
+    const source = row.includes(' · Unofficial') ? 'Unofficial' : 'Original';
+    const id = row.split('|')[2].replaceAll('`', '').trim();
+    const card = cards[i] ?? '';
+    check(card.includes('<code>' + id + '</code>') && card.includes('data-source="' + source + '"') &&
+      card.includes('<img ') && card.includes('<a ') && card.includes('Web only') === row.includes(' · Web only'),
+      'Incomplete Optimizer card for ' + id);
+  });
+}
+for (const [, icon] of gamingGuide.matchAll(/!\[\]\((media\/gaming-icons\/[a-z0-9-]+\.png)\)/g)) {
+  check(fs.existsSync(path.join(buildDir, 'llms/guides', icon)), 'Missing catalogue icon ' + icon);
+}
+
 let htmlFiles = [];
 const violations = [];
 for (const file of walkHtml(buildDir)) {

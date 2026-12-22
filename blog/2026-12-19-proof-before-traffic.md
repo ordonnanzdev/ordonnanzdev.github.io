@@ -23,15 +23,16 @@ single server-endpoint permit. Direct-egress and transport sockets use explicit 
 interfaces and marks so they stay on the physical path instead of looping back into the
 tunnel. On teardown, the guard remains until the other state is removed.
 
-That ordering is not an implementation detail. It is what keeps DNS, IPv6 and
-source-address leaks closed during startup, network changes and crashes.
+The guard is designed to prevent unintended DNS, IPv6 and source-address egress
+while the helper sets up or removes tunnel routes.
 
 ## Probes gate the status
 
 For TUN sessions the session orchestration collects DNS, STUN and canary evidence under
 one timeout; strict platforms fail the session when a probe fails or is inconclusive.
 The UI shows `starting` until that gate completes, and a failed activation reports the
-failing invariant or setup error instead of a generic error.
+failing check or setup step. The probes check routing and egress for that
+session. A network operator may still be able to identify or block tunnel traffic.
 
 ## One daemon-owned flow ledger
 

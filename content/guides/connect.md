@@ -104,35 +104,161 @@ settings; **Local proxy only** leaves them untouched.
 Proxy modes listen on the configured local port (loopback unless **Allow LAN** is
 enabled). See [Routing and DNS](routing-and-dns.md) for rule, DNS and bypass behavior.
 
+To send Iranian destinations directly while the VPN is connected, select
+**Routing Core → Bypass lists → Bypass Iran**. The app keeps the supplemental
+domain list up to date while the preset is applied. Local devices use Direct
+by default. [Bypass Iran](routing-and-dns.md#bypass-iran) ·
+[Private destinations](routing-and-dns.md#private-destinations)
+
 ## 4. Connect and verify
 
 {{#include media/flows.html}}
 
-Press **Connect** (or run `ordonnanz up`). The daemon moves through `starting`,
-`active`, or `error`. **Active** is not a decoration: TUN sessions only reach it after
-the required leak probes pass. A failure names the failing invariant or setup step.
+Press **Connect** (or run `ordonnanz up`). TUN sessions show **Active** after the
+required startup checks for that connection mode pass. If a check fails, the app
+reports which check or setup step failed. When **Active** is shown, a network
+operator may still be able to identify or block the tunnel traffic.
 
 Useful checks after connecting:
 
-- **Connection → Test** shows profile TCP ping and HTTP timing. For more test kinds,
-  job history and cancellation, open **Network → Network Testing → Connection tests**.
+- **Connection → Test** shows profile TCP ping and HTTP timing. For the active
+  profile, choose **Use current VPN** to check traffic through the connected
+  session. **Use direct internet**, when available, checks whether the physical
+  network can open a separate connection to the profile server. Open the test
+  details to see the selected path and stage. For more test kinds, job history
+  and cancellation, open **Network → Network Testing → Connection tests**.
+- **Connection → Advanced · Connection tests** checks short downloads and uploads.
+  TCP uses one transfer of up to 4 KiB. UDP sends three probes and passes on the
+  first matching reply. If a check reports **Unknown**, see
+  [Transfer test timeouts](troubleshooting.md#transfer-test-timeouts).
+- To check UDP before connecting, choose **Profiles → Test profile → Test all**.
+  For Vision, leave **UDP forwarding** on **Automatic** or select **XUDP** when
+  the server supports it. [Read the UDP results](desktop.md#test-vless-vision-udp)
+  before relying on the profile for applications that need UDP.
+- **Profiles** lets you test one profile from its row menu or use **Test profiles**
+  for the selected group. Return to the **Test result** column for progress and
+  details.
 - **Connections** shows the daemon-owned flow ledger: direct/proxy/blocked counts,
   session and monthly traffic, per-app usage where attribution is supported, active
-  flows and recent closed/blocked flows with search/filter.
+  flows and recent closed/blocked flows with search/filter. Scroll to
+  **Recommendations** for destinations with recent two-way Direct traffic.
+- **Routing Core → Recommendations** lets you preview Direct and Block rules
+  beside Bypass lists. Choose individual rules to control what leaves the VPN.
+  [Select, verify and undo a recommendation](../tutorials/split-routing.md#choose-recommendations).
 - **System → Logs & events** shows core/app logs, routing logs and state-change events.
   Export one or all three sources as TXT, CSV or JSON. Copy an individual row or all
   matching rows from the active tab.
 - **Network Testing → Route trace** asks the shared router how a target is routed
   (`GET /v1/routes/trace`) and lists the rules it evaluated.
-- **Routing Core → DNS** shows the active pipeline and lets you query A/AAAA, flush
-  the cache or configure the remote and local resolvers. **Diagnostics** summarizes
-  recent connection failures and reconnects.
+- **Routing Core → DNS → Edit DNS choices** lets you select **Automatic** for
+  Local and Remote DNS independently. In helper-based TUN, Local Automatic
+  follows the country of an applied bypass. Remote Automatic checks encrypted
+  resolvers through the VPN. Use **Refresh status** to see the current choices
+  and **Test sites** to verify the resolver that answered each name.
+  [Choose and verify DNS resolvers](desktop.md#routing-core-dns-tab-ui-31)
+- **Diagnostics** summarizes recent connection failures and reconnects.
 - **Settings → Backup & restore** exports a portable settings backup. Secrets are
   excluded unless you explicitly choose to include them.
+
+Tests continue while you visit other desktop pages. When you return, you can
+review the result, clear it or run the check again. For the controls on each page,
+see [Background tests and results](desktop.md#background-tests-and-results).
+
+If the VPN works while the URL test fails, follow
+[Profile test fails while connected](troubleshooting.md#profile-test-fails-while-connected).
 
 If a test fails, check state and logs before changing rules: `no active tunnel outbound`
 means no profile is connected; `not connected; failing invariants` means probes failed;
 an unavailable mode means the helper/capability is missing.
+
+On macOS, if **Installing tunnel routes, firewall rules and DNS capture**
+takes a long time, look for `connection startup` in **Logs & events → Core & app**.
+The `routes` entry covers helper setup. The `readiness` entry covers the
+subsequent server check. See
+[Diagnose a slow macOS TUN connection](troubleshooting.md#diagnose-a-slow-macos-tun-connection)
+for what to record.
+
+If video pauses after you jump forward or back in TUN mode, check whether
+the player is receiving data over TCP or UDP before increasing the buffer.
+Follow [Video playback in TUN mode](troubleshooting.md#video-playback-in-tun-mode)
+to compare settings and test the same jump again.
+
+### Prioritize calls and work
+
+Open **System → Optimizer** with TUN connected. Choose **Communication**
+to find Telegram or WhatsApp, or **AI & Agents** to inspect an assistant.
+Start with **Auto**. Choose **Developer** to favor short tool responses
+while a larger transfer continues. The [preset guide](gaming.md#traffic-presets)
+explains each choice and how to save a custom selection.
+
+### Check an Optimizer match
+
+1. Choose a title in **App & game library**. The check or pencil on its
+   icon identifies the [artwork source](gaming.md#icon-sources). The same
+   labels appear in the searchable [application list](gaming.md#supported-applications)
+   and [game list](gaming.md#supported-games).
+2. In **Live connections → Advanced connection view**, switch **Source**
+   between **App** and **Web**. A background browser request can appear
+   here even after you close the desktop app.
+3. For supported services, expand **Title settings → Browser detection lists**.
+   [GeoSite and GeoIP](gaming.md#browser-detection-lists) can help identify
+   additional browser requests. **Load missing lists** contacts a mirror
+   and stores the files locally. An IP estimate keeps standard priority
+   and can disappear when the domain becomes known.
+
+To send a service outside the VPN, review **Service routes** separately.
+Loading a detection list leaves your routing rules unchanged.
+
+### Check a slow first request
+
+With a desktop TUN connected, open **System → Optimizer** and choose a supported
+title. Run **Test latency** twice within 20 seconds. If the second result
+says **Reused HTTPS connection**, the client requested fresh headers over
+the existing encrypted connection. After 20 seconds idle or 30 seconds total,
+the next test verifies the server again on a new connection. A faster second result can explain why a page opens faster
+on a repeat visit. Check [what the timings mean](troubleshooting.md#slow-first-request-or-repeated-tls-setup)
+before drawing conclusions about match ping.
+
+For ordinary VPN traffic, [connection reuse](desktop.md#reusing-tunnel-connections)
+works automatically on eligible TLS and XHTTP profiles. Game priority can
+stay off. The service test label describes only the test connection.
+
+To focus on a title while launchers and chat are open, select **Games**,
+then **More filters** for publisher, running or saved titles. Browse
+[supported games](gaming.md#supported-games) by edition or check
+[supported applications](gaming.md#supported-applications) for launchers
+and voice chat. Each entry shows the host used for the service test.
+
+For [Genshin Impact and related games](gaming.md#genshin-impact-and-related-games),
+choose **Games → More filters → Publisher group** and select **HoYoverse** or
+**Kuro Games**. Open the game itself. If only the launcher appears or the
+live table stays empty, check [desktop game detection](gaming.md#desktop-game-detection)
+for Windows, macOS and Linux. A website test can work even when the game
+process is hidden.
+
+For [fighting and strategy games](gaming.md#fighting-and-strategy-games),
+search by edition in **Game or app**. For example, `Civ 7` selects
+Civilization VII. Use **Live connections** for the selected game's peers.
+The service test can reach a website shared by several editions.
+
+### Check a download separately from a game
+
+For [Discord service routes](gaming.md#discord-service-routes), check invite
+links separately from the gateway and regional voice signaling. Direct
+domain rules leave UDP calls on their current path.
+
+If a store fails to load but downloads still work, open **Optimizer → Service
+routes** for the selected title. If no address has appeared, choose
+**Add by domain** to check which host and subdomains would bypass the
+VPN. Confirm for the current TUN session or queue for the next one.
+Switching titles keeps earlier results in the same session.
+
+Use **Compare with direct** to inspect a domain or **Test address** for
+one observed endpoint. **Start comparison** exposes
+your public IP to that host. Comparing leaves the route unchanged. Choose
+**Use direct** only if you want new connections from any app to that
+matching host and address to bypass the tunnel. See [eligibility and
+removal](desktop.md#service-routes) and the [Gaming walkthrough](gaming.md#desktop-workflow).
 
 ## 5. Disconnect, quit and background behavior
 
@@ -142,6 +268,16 @@ Press **Disconnect** (or run `ordonnanz down`). The daemon stops TUN and/or the 
 proxy, restores any OS proxy snapshot it applied, deactivates traffic accounting and
 returns to idle. When system proxy is active the desktop asks for confirmation because
 other apps may depend on it.
+
+On macOS, desktop TUN updates DNS in one system transaction. The helper keeps
+the previous DNS addresses so it can restore them after disconnecting or after
+a helper restart. If macOS is temporarily busy, the core retries cleanup and
+keeps **Disconnecting** visible while it waits for confirmation.
+
+If disconnecting stalls, select **Emergency recovery** on the **Connection**
+screen. Wait for **Ready to connect** and check network access before
+reconnecting. See [Recover a stalled connection](troubleshooting.md#recover-a-stalled-connection)
+if recovery reports a core or helper error.
 
 Two Core behavior settings affect app lifecycle:
 

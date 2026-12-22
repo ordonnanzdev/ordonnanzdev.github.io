@@ -52,6 +52,12 @@ cargo run -p ordonnanz-desktop -- --smoke
 
 If you already have a built/installed app bundle, launch that instead and skip this step.
 
+When **Welcome** opens, check the mode shown on the button. Choose **Use**
+with that mode to save it, or **Review options** to inspect the available
+modes. If you want all traffic on this computer to use the VPN, check that
+**TUN only** is available. **Local proxy only** covers just the apps you
+configure to use the proxy. You can reopen setup from **Settings → Onboarding**.
+
 ## 2. Import a profile
 
 {{#include media/import.html}}
@@ -118,7 +124,9 @@ Use the app's own evidence rather than guessing:
   **Network → Network Testing → Connection tests** for the test job list and more
   test kinds.
 - **Connections:** check direct/proxy/blocked counts, traffic totals and the live/recent
-  flow tables.
+  flow tables. At the bottom, **Recommendations** shows recent evidence of
+  Direct access. To review rules for downloads, ads or telemetry, follow
+  [Choose recommendations](split-routing.md#choose-recommendations).
 - **System → Logs & events:** inspect core/app logs, routing logs and state-change
   events. Copy a row or all matching entries from the current tab, or export one or
   all three sources as TXT, CSV or JSON.
@@ -127,7 +135,18 @@ Use the app's own evidence rather than guessing:
 - **Routing Core → DNS:** inspect the active pipeline, query A/AAAA through it or
   edit the saved remote and local resolvers.
 
-If a check fails, note the exact state and message before changing anything.
+You can leave a test running and return to check its result. For example, start
+**Test profile** from a row in **Profiles**, visit **Connections**, then return
+to the **Test result** column. When you want a fresh check, use **Clear test
+result** from the row menu and run the test again. See
+[Background tests and results](../guides/desktop.md#background-tests-and-results)
+for the corresponding controls in other screens.
+
+To check the profile you are using, choose **Use current VPN** and test a URL.
+**Use direct internet** checks a separate connection to the profile server from
+your physical network. The result details show which path you chose.
+If the VPN works while a check fails, use the stage in the result to
+[diagnose the profile test](../guides/troubleshooting.md#profile-test-fails-while-connected).
 
 ## 6. Disconnect and inspect lifecycle settings
 
@@ -151,6 +170,8 @@ are explained in plain language in the app.
 | Helper unavailable / disabled mode | Required helper/service or platform capability is missing | Open Permissions, install/authorize the helper, or pick a supported proxy mode |
 | `not connected; failing invariants` | A TUN probe failed or was inconclusive and teardown ran | Check Logs & events / Diagnostics and your network path |
 | `no active tunnel outbound` | A test/action ran while no profile was connected | Connect a profile first |
+| macOS TUN spends a long time installing routes and DNS | Tunnel setup is still in progress | Check [the startup timings](../guides/troubleshooting.md#diagnose-a-slow-macos-tun-connection) |
+| **Disconnecting** stays on screen | Session cleanup is still pending. macOS TUN retries automatically. | Wait for **Ready to connect**. If it stays stuck, use [Emergency recovery](../guides/troubleshooting.md#recover-a-stalled-connection). |
 | Validation diagnostics (`ORD…`) | The config does not satisfy the schema/semantics | Fix the pointed field or use the LSP diagnostics in the editor |
 
 ## Next

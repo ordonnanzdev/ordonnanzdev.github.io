@@ -79,6 +79,61 @@ Open **Routing Core** in the desktop app:
   when validation passes.
 - **Outbound** dialog lets you add/edit an outbound and run a live reachability test.
 
+## Choose recommendations
+
+Open **Routing Core → Routing** and find **Recommendations** beside
+**Bypass lists**. Expand a description to see the exact tags, hosts or IP
+range and transport. GeoSite matches known hostnames. GeoIP matches IP ranges.
+
+| Goal | Choose | Effect |
+| --- | --- | --- |
+| Block Google ads | Google Ads | Blocks domains in `geosite-google@ads`. Sponsored links may fail. |
+| Cover more ads | Other ad networks and Broad ad blocking | Adds selected shopping and social lists or the wider `geosite-category-ads-all` list. |
+| Reduce reporting | App telemetry and any relevant system option | Limits listed analytics and diagnostic uploads. |
+| Block listed addresses | Phishing addresses or Malware addresses | Uses GeoIP. Shared addresses can affect unrelated sites. |
+| Save VPN data | Windows Update, Apple software downloads or a Linux distribution’s package hosts | Sends matching traffic over your regular connection. Check direct access first. |
+| Reach public torrent trackers directly | Public torrent trackers | Trackers see your public IP. Peer connections follow separate rules. |
+
+For example, to block Google ads while keeping downloads on the VPN,
+select **Google Ads** alone. **Select all** also includes Direct rules.
+
+1. Choose **Add to draft**. Look for **In document** and review the new
+   entries at the end of **Routing rules**.
+2. Choose **Validate route** to check the document. Choose **Apply** and
+   confirm to activate it. Missing lists download at this step. If a list
+   fails, retry or remove that rule and validate again.
+3. Check a matching hostname in **Network Testing → Route trace**. For the
+   Google Ads example, try `doubleclick.net` over TCP on port 443. Look for
+   the expected rule and `reject`. Lists can change. If another rule wins,
+   review its priority before moving any rules.
+4. To undo a saved change, remove the rule and apply again. **Reset changes**
+   discards all unsaved edits.
+
+At the bottom of **Connections**, Direct hints use flows that started in the
+last five minutes and exchanged data both ways over Direct. The check sends
+no additional requests. Routing Core can also offer one observed torrent IP
+and transport. That rule covers all apps and ports using the same address
+and transport. Peers can see your public IP outside the VPN.
+
+## Use Automatic DNS with a country bypass
+
+1. In **Routing Core → Bypass lists**, choose and apply **Bypass Iran**,
+   **Bypass China** or **Bypass Russia**.
+2. Open **Routing Core → DNS → Edit DNS choices** and select **Automatic**
+   for **Local DNS**. In helper-based TUN, the applied bypass country takes
+   priority over IP-based country detection. Local DNS can fall back to
+   another resolver on the direct connection when the regional ones fail.
+3. Select **Automatic** for **Remote DNS** to measure encrypted resolvers
+   through the VPN independently. The **Global DNS** list also offers manual
+   public resolvers, including IPv6 addresses where available. With **Bypass
+   Iran** applied, the **Iran DNS** group provides manual local options.
+4. Save with **Apply DNS choices**. After connecting, choose **Refresh status**
+   under **Active DNS pipeline**. Compare a direct and a proxied name using
+   **Test sites**. Check **Path** for the route each query used and **Resolver**
+   for the server that supplied the result.
+
+[Desktop DNS controls and verification](../guides/desktop.md#routing-core-dns-tab-ui-31)
+
 ## Prove it after connecting
 
 {{#include media/flows.html}}

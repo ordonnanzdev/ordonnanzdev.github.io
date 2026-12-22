@@ -1,0 +1,83 @@
+.tools, .title {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.tools {
+  margin-bottom: 1rem;
+  font-size: .85rem;
+}
+
+.tools input {
+  flex: 1;
+  min-width: 0;
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+  font: inherit;
+  padding: .65rem;
+}
+
+.tools input, .grid li {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: .6rem;
+}
+
+.catalogue .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.grid li {
+  margin: 0;
+  padding: .9rem;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin-bottom: .6rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.icon {
+  position: relative;
+  flex: none;
+  margin-right: .25rem;
+}
+
+.icon img {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  border-radius: .4rem;
+  background: white;
+}
+
+.icon svg {
+  position: absolute;
+  right: -.2rem;
+  bottom: -.2rem;
+  width: .9rem;
+  height: .9rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ifm-background-color);
+  color: white;
+  background: #116653;
+}
+
+.icon[data-source="Unofficial"] svg {
+  background: #764300;
+}
+
+.source {
+  display: block;
+  color: var(--ifm-color-emphasis-700);
+  font-size: .78rem;
+  font-weight: 500;
+}
