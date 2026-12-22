@@ -11,7 +11,7 @@ const platforms = [
   {id: 'macos', name: 'macOS', formats: 'PKG',
     hint: 'Open About This Mac. Choose Apple silicon for an M-series chip or Intel for an Intel processor.'},
   {id: 'linux', name: 'Linux', formats: 'DEB / RPM',
-    hint: 'Choose DEB for Ubuntu or Debian and RPM for Fedora. Run uname -m to check your processor.'},
+    hint: 'Choose DEB for Debian or Ubuntu, or a matching RPM for your RPM-based distribution. Run uname -m to check your processor.'},
 ];
 
 export default function Download(): React.JSX.Element {
@@ -45,8 +45,6 @@ export default function Download(): React.JSX.Element {
                     <div className="oz-download__title"><h2>{name}</h2><span className="oz-badge">{formats}</span></div>
                     <p>{hint}</p>
                     {id === 'windows' && <p>Setup registers the network helper and waits for it to start. The desktop shortcut is optional.</p>}
-                    {id === 'macos' && <p>Approve the PKG in Installer, then open ordonnanz from Applications. You may need to authorize the helper on first use.</p>}
-                    {id === 'linux' && <p>Have a source checkout? <Link to="/docs/guides/install#linux-first-install-assistant">Check the package type offline</Link> before downloading.</p>}
                     <div className="oz-download__files">
                       {files.map(file => {
                         const arm = file.arch === 'aarch64';
@@ -69,6 +67,20 @@ export default function Download(): React.JSX.Element {
                   </article>
                 );
               })}
+            </div>
+            <div className="oz-download__help" id="macos-installation">
+              <h2>Install on macOS</h2>
+              <ol>
+                <li>Check your chip or processor in About This Mac, then choose the matching Apple silicon or Intel PKG.</li>
+                <li>Compare the published SHA-256 digest with <code>shasum -a 256 ./package.pkg</code>, then check the installer signature with <code>pkgutil --check-signature ./package.pkg</code>. Use the exact downloaded filename.</li>
+                <li>Open the verified PKG, read <strong>Prepare your Mac</strong> and approve the administrator prompt for the network helper. Open Ordonnanz from Applications.</li>
+              </ol>
+              <p>For a first native VPN connection, approve the macOS permissions shown by the app. For an active tunnel, use <Link to="/docs/guides/desktop-distribution#live-update">Live Update</Link>.</p>
+            </div>
+            <div className="oz-download__help" id="linux-package-formats">
+              <h2>Linux package formats</h2>
+              <p>Use DEB on Debian and Ubuntu, RPM on Fedora, RHEL and openSUSE, a pacman package on Arch, or a signed APK with OpenRC on Alpine.</p>
+              <p>The project provides a flake for NixOS and a package feed definition for OpenWrt. The <Link to="/docs/guides/desktop-distribution#linux-distribution-packaging-and-services">Linux distribution guide</Link> lists the available package definitions and service setup.</p>
             </div>
             <div className="oz-download__help">
               <h2>Before you install</h2>
