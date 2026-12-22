@@ -1,6 +1,7 @@
 import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import DesktopMetadata from '../DesktopMetadata';
 import {release, releasesUrl} from '../desktopRelease';
 import project from '../data/project.generated.json';
@@ -15,16 +16,17 @@ const platforms = [
 ];
 
 export default function Download(): React.JSX.Element {
+  const macosPreparationScript = useBaseUrl('/downloads/macos/prepare-installer.sh');
   return (
     <Layout title="Download ordonnanz for Windows, macOS and Linux"
-      description="Choose the ordonnanz desktop VPN installer for Windows, macOS or Linux. Find x64 and ARM64 packages, GitHub release notes and verification instructions.">
+      description="Choose the ordonnanz desktop VPN installer for Windows, macOS or Linux. Find x64 and ARM64 packages, release notes and installation steps.">
       <DesktopMetadata />
       <main className="oz-page">
         <header className="oz-page-header">
           <div className="oz-container">
             <p className="oz-kicker">Desktop VPN</p>
             <h1>Download ordonnanz</h1>
-            <p className="oz-lead">For a first installation, choose your operating system and processor. Verify the package before opening it.</p>
+            <p className="oz-lead">For a first installation, choose your operating system and processor.</p>
             <div className="oz-release-summary">
               {release ? <>
                 <a className="oz-badge oz-badge--accent" href={release.url}>Stable {release.tag} · Release notes ↗</a>
@@ -56,7 +58,6 @@ export default function Download(): React.JSX.Element {
                               <span>{processor}<small>{format} · {(file.size / 1048576).toFixed(1)} MiB</small></span>
                               <span aria-hidden="true">↓</span>
                             </a>
-                            {file.sha256 && <details><summary>SHA-256</summary><code>{file.sha256}</code></details>}
                           </div>
                         );
                       })}
@@ -70,10 +71,12 @@ export default function Download(): React.JSX.Element {
             </div>
             <div className="oz-download__help" id="macos-installation">
               <h2>Install on macOS</h2>
+              <p>Ordonnanz for macOS comes as an unsigned PKG. Use the script below to prepare it before opening it.</p>
               <ol>
-                <li>Check your chip or processor in About This Mac, then choose the matching Apple silicon or Intel PKG.</li>
-                <li>Compare the published SHA-256 digest with <code>shasum -a 256 ./package.pkg</code>, then check the installer signature with <code>pkgutil --check-signature ./package.pkg</code>. Use the exact downloaded filename.</li>
-                <li>Open the verified PKG, read <strong>Prepare your Mac</strong> and approve the administrator prompt for the network helper. Open Ordonnanz from Applications.</li>
+                <li>Check your chip or processor in About This Mac, then download the matching Apple silicon or Intel PKG.</li>
+                <li><a href={macosPreparationScript} download="prepare-installer.sh">Download prepare-installer.sh</a> and put it in the same folder as your PKG. Keep one Ordonnanz PKG in that folder.</li>
+                <li>Open Terminal, type <code>bash</code> followed by a space, then drag the script from Finder into Terminal and press Return. It clears the macOS quarantine flag from that PKG.</li>
+                <li>Open the PKG, read <strong>Prepare your Mac</strong> and approve the administrator prompt for the network helper. Open Ordonnanz from Applications.</li>
               </ol>
               <p>For a first native VPN connection, approve the macOS permissions shown by the app. For an active tunnel, use <Link to="/docs/guides/desktop-distribution#live-update">Live Update</Link>.</p>
             </div>
@@ -84,10 +87,9 @@ export default function Download(): React.JSX.Element {
             </div>
             <div className="oz-download__help">
               <h2>Before you install</h2>
-              <p>Compare the file’s SHA-256 digest with the published value when available. Verify the release signature before opening the installer. Your system may ask for administrator approval to set up the network helper. Read the <Link to="/docs/guides/license">license and warranty terms</Link>.</p>
+              <p>Your system may ask for administrator approval to set up the network helper. Read the <Link to="/docs/guides/license">license and warranty terms</Link>.</p>
               <div className="oz-button-row">
                 <Link className="button button--primary" to="/docs/guides/install">Installation guide</Link>
-                <Link className="oz-text-link" to="/docs/guides/release#signing">Verify a signature →</Link>
                 <Link className="oz-text-link" to="/releases">Build from source →</Link>
                 <Link className="oz-text-link" to="/docs/guides/first-session">Choose a mode and connect →</Link>
                 <Link className="oz-text-link" to="/blog/first-desktop-profile">Set up a profile →</Link>

@@ -14,6 +14,7 @@
  *   - website/docs/
  *   - website/src/data/project.generated.json
  *   - website/static/agents/
+ *   - website/static/downloads/macos/prepare-installer.sh
  *   - website/static/llms/
  *   - website/static/llms.txt and website/static/llms-full.txt
  *
@@ -530,6 +531,12 @@ function main() {
     }
   }
   writeAgentAssets();
+  const macosDownloads = path.join(staticDir, 'downloads/macos');
+  ensureDir(macosDownloads);
+  fs.copyFileSync(
+    path.join(repoRoot, 'packaging/macos/prepare-installer.sh'),
+    path.join(macosDownloads, 'prepare-installer.sh'),
+  );
 
   const allDocs = [...new Set([...canonicalDocs, ...customDocs])].sort();
   const {entries} = writeLlms(allDocs, projectData);

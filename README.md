@@ -2,7 +2,7 @@
 
 Static documentation, tutorials, blog, releases and agent resources for the
 ordonnanz project, built with [Docusaurus](https://docusaurus.io/) and configured for
-manual GitHub Pages deployment.
+GitHub Pages deployment.
 
 ## What lives here
 
@@ -96,12 +96,18 @@ version changes. Also review clips when a control moves within the same version.
 
 The site is published at [ordonnanzdev.github.io](https://ordonnanzdev.github.io/).
 Set **Settings → Pages → Source** to **GitHub Actions** in the website repository.
-Run **Deploy documentation** from its `main` branch and supply the reviewed
-workspace commit SHA. The workflow builds from that exact workspace and verifies
-that its website submodule matches the workflow commit before deploying.
+A push to the workspace's `main` branch runs **Check documentation** and then
+triggers **Deploy documentation** in the website repository if the build passes.
+Push website changes to its `main` branch before pushing the workspace commit
+that pins them. The deployment builds that exact workspace commit and checks
+that its website submodule matches the deployment workflow revision.
 
-The workspace's **Check documentation** workflow builds the site without
-publishing it. The canonical base path is `/`. You can override `SITE_URL` and
+Set the workspace Actions secret `PAGES_DEPLOY_TOKEN` to a fine-grained token
+scoped to the website repository with **Actions: Read and write** permission.
+For a manual deployment, run **Deploy documentation** on the website's `main`
+branch with the reviewed workspace commit SHA.
+
+The canonical base path is `/`. You can override `SITE_URL` and
 `SITE_BASE_URL` when testing a different origin.
 `static/.nojekyll` disables Jekyll processing.
 
