@@ -1,0 +1,39 @@
+{
+  "name": "ordonnanz-docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Documentation, tutorials, blog, releases and agent resources for ordonnanz.",
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs",
+    "prestart": "npm run sync",
+    "start": "docusaurus start --host 127.0.0.1 --port 4173",
+    "prebuild": "npm run sync",
+    "build": "docusaurus build",
+    "postbuild": "node scripts/verify-build.mjs",
+    "serve": "docusaurus serve --host 127.0.0.1 --port 4174 --no-open",
+    "clear": "docusaurus clear",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@docusaurus/theme-classic": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.3",
+    "@mdx-js/react": "^3.0.0",
+    "clsx": "^2.1.1",
+    "prism-react-renderer": "^2.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "3.10.2",
+    "@docusaurus/tsconfig": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20.0"
+  }
+}
