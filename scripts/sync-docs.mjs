@@ -144,6 +144,7 @@ function rewriteTarget(rawTarget, sourceRel, outputRel) {
   let resolved = path.posix.normalize(path.posix.join(sourceDir, pathPart));
   if (pathPart.endsWith('/') && !resolved.endsWith('/')) resolved += '/';
   if (resolved.startsWith('../')) return rawTarget;
+  if (resolved === 'examples' || resolved.startsWith('examples/')) return null;
 
   const siteRel = repoSiteTarget(resolved, sourceRel, outputRel);
   if (siteRel) {
@@ -168,8 +169,11 @@ function rewriteMarkdownLinks(content, sourceRel, outputRel) {
     if (inFence) return line;
     return line.replace(
       /(!?\[[^\]]*\]\()([^)\s]+)(\s+"[^"]*")?(\))/g,
-      (match, prefix, rawTarget, title = '', closing) =>
-        `${prefix}${rewriteTarget(rawTarget, sourceRel, outputRel)}${title}${closing}`,
+      (_match, prefix, rawTarget, title = '', closing) => {
+        const target = rewriteTarget(rawTarget, sourceRel, outputRel);
+        if (target === null) return prefix.slice(prefix.startsWith('!') ? 2 : 1, -2);
+        return `${prefix}${target}${title}${closing}`;
+      },
     );
   });
   return rewritten.join('\n');

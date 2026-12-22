@@ -175,9 +175,12 @@ if (exists('llms/index.md')) {
   for (const source of [
     'ordonnanz-docs/blob/main/diagrams/system-overview.excalidraw.json',
     'ordonnanz/blob/main/tests/e2e/README.md',
-    'ordonnanz/blob/main/examples/specs/full-core-spec/85-implementation-blueprint.md',
   ]) {
     check(hub.includes(`https://github.com/ordonnanzdev/${source}`), `missing source link: ${source}`);
+  }
+  for (const kind of ['blob', 'tree']) {
+    const prefix = `https://github.com/ordonnanzdev/ordonnanz/${kind}/main/examples`;
+    check(!hub.includes(prefix), 'documentation links to local-only examples');
   }
 }
 
