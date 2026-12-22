@@ -32,6 +32,11 @@ const contentDir = path.join(websiteRoot, 'content');
 const staticDir = path.join(websiteRoot, 'static');
 const generatedDataDir = path.join(websiteRoot, 'src', 'data');
 const REPO_URL = 'https://github.com/ordonnanzdev/ordonnanz';
+const SOURCE_REPOSITORIES = {
+  docs: `${REPO_URL}-docs`,
+  website: 'https://github.com/ordonnanzdev/ordonnanzdev.github.io',
+  editors: `${REPO_URL}-editors`,
+};
 
 const projectFiles = [
   ['docs/IMPLEMENTATION.md', 'project/implementation.md'],
@@ -105,8 +110,8 @@ function githubUrlFor(repoRelativePath, hash = '') {
   if (fs.existsSync(diskPath) && fs.statSync(diskPath).isDirectory()) kind = 'tree';
   else if (repoRelativePath.endsWith('/')) kind = 'tree';
   const directory = normalized.split('/')[0];
-  if (['docs', 'website', 'editors'].includes(directory)) {
-    const repository = `${REPO_URL}-${directory}`;
+  if (Object.hasOwn(SOURCE_REPOSITORIES, directory)) {
+    const repository = SOURCE_REPOSITORIES[directory];
     return normalized === directory
       ? repository + hash
       : `${repository}/${kind}/main/${normalized.slice(directory.length + 1)}${hash}`;
@@ -343,16 +348,16 @@ function writeAgentAssets() {
 }
 
 function siteBaseUrl() {
-  const slug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanz';
-  const [owner = 'ordonnanz', name = 'ordonnanz'] = slug.split('/');
+  const slug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanzdev.github.io';
+  const [owner = 'ordonnanzdev', name = 'ordonnanzdev.github.io'] = slug.split('/');
   const isUserSite = name.toLowerCase() === `${owner.toLowerCase()}.github.io`;
   const raw = process.env.SITE_BASE_URL || (isUserSite ? '/' : `/${name}/`);
   return raw.endsWith('/') ? raw : `${raw}/`;
 }
 
 function llmsBaseUrl() {
-  const slug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanz';
-  const [owner = 'ordonnanz', name = 'ordonnanz'] = slug.split('/');
+  const slug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanzdev.github.io';
+  const [owner = 'ordonnanzdev', name = 'ordonnanzdev.github.io'] = slug.split('/');
   const isUserSite = name.toLowerCase() === `${owner.toLowerCase()}.github.io`;
   const origin = process.env.SITE_URL || `https://${owner}.github.io`;
   const base = process.env.SITE_BASE_URL || (isUserSite ? '/' : `/${name}/`);

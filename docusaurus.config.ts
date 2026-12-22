@@ -2,9 +2,9 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type {Config} from '@docusaurus/types';
 import {themes as prismThemes} from 'prism-react-renderer';
 
-const fallbackRepo = 'ordonnanzdev/ordonnanz';
+const fallbackRepo = 'ordonnanzdev/ordonnanzdev.github.io';
 const repoSlug = process.env.GITHUB_REPOSITORY || fallbackRepo;
-const [repoOwner = 'ordonnanzdev', repoName = 'ordonnanz'] = repoSlug.split('/');
+const [repoOwner = 'ordonnanzdev', repoName = 'ordonnanzdev.github.io'] = repoSlug.split('/');
 const isUserSite = repoName.toLowerCase() === `${repoOwner.toLowerCase()}.github.io`;
 
 const siteUrl = process.env.SITE_URL || `https://${repoOwner}.github.io`;

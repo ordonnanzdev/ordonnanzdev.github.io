@@ -90,25 +90,16 @@ version changes. Also review clips when a control moves within the same version.
 
 ## GitHub Pages deployment
 
-`.github/workflows/pages.yml`:
+The site is published at [ordonnanzdev.github.io](https://ordonnanzdev.github.io/).
+Set **Settings → Pages → Source** to **GitHub Actions** in the website repository.
+Run **Deploy documentation** from its `main` branch and supply the reviewed
+workspace commit SHA. The workflow builds from that exact workspace and verifies
+that its website submodule matches the workflow commit before deploying.
 
-- builds on pushes to `main` and pull requests. Only a manual dispatch uploads
-  the artifact and deploys it. Verify the intended site audience before dispatch.
-- checks out the workspace at the selected revision with repository read access;
-- uses `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0` (Node 24),
-  `actions/configure-pages@v6.0.0`, `actions/upload-pages-artifact@v5.0.1` and
-  `actions/deploy-pages@v5.0.1`;
-- builds with the Pages-provided `SITE_URL`/`SITE_BASE_URL`, uploads `website/build`
-  and deploys through the `github-pages` environment.
-
-The site derives its canonical fallback URL from `GITHUB_REPOSITORY` (default
-`ordonnanzdev/ordonnanz`), producing `https://ordonnanzdev.github.io/ordonnanz/` and base path
-`/ordonnanz/`. For a custom domain or a repository rename, override `SITE_URL` and
-`SITE_BASE_URL` in the build environment (and configure the domain in GitHub Pages).
-`static/.nojekyll` disables Jekyll processing; `sitemap.xml`/robots come from Docusaurus.
-
-Before the first deploy, repository Settings → Pages → Source must be **GitHub Actions**.
-If the repository is private, GitHub Pages availability depends on the repository plan.
+The workspace's **Check documentation** workflow builds the site without
+publishing it. The canonical base path is `/`. You can override `SITE_URL` and
+`SITE_BASE_URL` when testing a different origin.
+`static/.nojekyll` disables Jekyll processing.
 
 ## Agent resources
 

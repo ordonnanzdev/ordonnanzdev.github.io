@@ -16,8 +16,8 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const websiteRoot = path.resolve(scriptDir, '..');
 const buildDir = path.join(websiteRoot, 'build');
 
-const repoSlug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanz';
-const [owner = 'ordonnanz', repoName = 'ordonnanz'] = repoSlug.split('/');
+const repoSlug = process.env.GITHUB_REPOSITORY || 'ordonnanzdev/ordonnanzdev.github.io';
+const [owner = 'ordonnanzdev', repoName = 'ordonnanzdev.github.io'] = repoSlug.split('/');
 const isUserSite = repoName.toLowerCase() === `${owner.toLowerCase()}.github.io`;
 const rawBase = process.env.SITE_BASE_URL || (isUserSite ? '/' : `/${repoName}/`);
 const baseUrl = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
