@@ -77,8 +77,8 @@ export default function Download(): React.JSX.Element {
               <p>Ordonnanz for macOS comes as an unsigned PKG. Use the script below to prepare it before opening it.</p>
               <ol>
                 <li>Check your chip or processor in About This Mac, then download the matching Apple silicon or Intel PKG.</li>
-                <li><a href={macosPreparationScript} download="prepare-installer.sh">Download prepare-installer.sh</a> and put it in the same folder as your PKG. Keep one Ordonnanz PKG in that folder.</li>
-                <li>Open Terminal, type <code>bash</code> followed by a space, then drag the script from Finder into Terminal and press Return. It clears the macOS quarantine flag from that PKG.</li>
+                <li><a href={macosPreparationScript} download="prepare-installer.sh">Download prepare-installer.sh</a> and put it in the same folder as your downloaded PKG.</li>
+                <li>Open Terminal, type <code>bash</code> followed by a space, then drag the script from Finder into Terminal and press Return. It finds Ordonnanz PKGs in that folder regardless of version and clears the macOS quarantine flag from each one.</li>
                 <li>Open the PKG, read <strong>Prepare your Mac</strong> and approve the administrator prompt for the network helper. Open Ordonnanz from Applications.</li>
               </ol>
               <p>For a first native VPN connection, approve the macOS permissions shown by the app. For an active tunnel, use <Link to="/docs/guides/desktop-distribution#live-update">Live Update</Link>.</p>
