@@ -19,6 +19,7 @@ const platforms = [
 
 export default function Download(): React.JSX.Element {
   const macosPreparationScript = useBaseUrl('/downloads/macos/prepare-installer.sh');
+  const macosUpdateScript = useBaseUrl('/downloads/macos/update-installer.sh');
   return (
     <Layout title="Download ordonnanz for Windows, macOS, Linux and Android"
       description="Choose the ordonnanz VPN installer for Windows, macOS, Linux or Android. Find x64, ARM64 and universal packages, release notes and installation steps.">
@@ -81,6 +82,9 @@ export default function Download(): React.JSX.Element {
                 <li>Open Terminal, type <code>bash</code> followed by a space, then drag the script from Finder into Terminal and press Return. It finds Ordonnanz PKGs in that folder regardless of version, clears any macOS quarantine flag, and confirms when the PKG is ready to open.</li>
                 <li>Open the PKG, read <strong>Prepare your Mac</strong> and approve the administrator prompt for the network helper. Open Ordonnanz from Applications.</li>
               </ol>
+              <h3>Update an installed copy</h3>
+              <p>For an update, <a href={macosUpdateScript} download="update-installer.sh">download update-installer.sh</a> instead and put it in the same folder as the PKG. Run it from Terminal in that folder. It verifies the checksum when <code>SHA256SUMS.txt</code> lists the PKG, clears download quarantine, and opens the PKG in Installer. On an active supported tunnel with the background agent running, it uses Live Update so the connection stays up while Installer runs, then reopens the updated app. Otherwise it closes the old app and core, opens Installer, and reopens the new app afterward.</p>
+              <p>Without a live handoff, closing the old app ends an active connection; reopening restores it when <strong>Reconnect automatically</strong> is on. If a separate or background core remains running, the new app shows <strong>Update app core</strong> on <strong>Connection</strong>.</p>
               <p>For a first native VPN connection, approve the macOS permissions shown by the app. For an active tunnel, use <Link to="/docs/guides/desktop-distribution#live-update">Live Update</Link>.</p>
             </div>
             <div className="oz-download__help" id="linux-package-formats">

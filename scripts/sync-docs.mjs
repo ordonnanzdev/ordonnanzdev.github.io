@@ -14,7 +14,7 @@
  *   - website/docs/
  *   - website/src/data/project.generated.json
  *   - website/static/agents/
- *   - website/static/downloads/macos/prepare-installer.sh
+ *   - website/static/downloads/macos/prepare-installer.sh and update-installer.sh
  *   - website/static/download/<channel>/<target>.json from UPDATE_FEED_DIR
  *   - website/static/llms/
  *   - website/static/llms.txt and website/static/llms-full.txt
@@ -245,6 +245,9 @@ function syncGamingCatalogue(raw) {
   const titles = new Map();
   for (const [, group, id, name, game, host] of source.matchAll(/title!\((?:"([^"]+)" => )?"([^"]+)","([^"]+)",(true|false),"([^"]*)"/g)) {
     if (id !== 'lan') titles.set(id, {group: group || '—', name, game: game === 'true', host});
+  }
+  for (const [, group, id] of source.matchAll(/Title \{group:Group::(\w+), \.\.title!\("([^"]+)"/g)) {
+    if (titles.has(id)) titles.get(id).group = group;
   }
   // Application entries also declare their detection scope in the book.
   const apps = /app!\((\w+), "([^"]+)", "([^"]+)", \["([^"]+)"[^\]]*\], \[([^\]]*)\]\)/g;
@@ -571,10 +574,12 @@ function main() {
   writeAgentAssets();
   const macosDownloads = path.join(staticDir, 'downloads/macos');
   ensureDir(macosDownloads);
-  fs.copyFileSync(
-    path.join(repoRoot, 'packaging/macos/prepare-installer.sh'),
-    path.join(macosDownloads, 'prepare-installer.sh'),
-  );
+  for (const script of ['prepare-installer.sh', 'update-installer.sh']) {
+    fs.copyFileSync(
+      path.join(repoRoot, 'packaging/macos', script),
+      path.join(macosDownloads, script),
+    );
+  }
 
   const allDocs = [...new Set([...canonicalDocs, ...customDocs])].sort();
   const {entries} = writeLlms(allDocs, projectData);

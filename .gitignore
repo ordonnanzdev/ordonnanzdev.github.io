@@ -22,6 +22,7 @@ node_modules/
 /src/data/project.generated.json
 /static/agents/
 /static/downloads/macos/prepare-installer.sh
+/static/downloads/macos/update-installer.sh
 /static/download/
 /static/llms/
 /static/llms.txt
